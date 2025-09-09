@@ -14,11 +14,11 @@ app = Flask(__name__)
 SECRET_KEY = secrets.token_hex(32)
 print(f"Secret key: {SECRET_KEY}")
 
-# Folder to save uploaded files
+
 UPLOAD_FOLDER = "uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-# Allowed extensions for file upload
+
 ALLOWED_EXTENSIONS = {'txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'doc', 'docx', 'xls', 'xlsx'}
 
 def allowed_file(filename):
@@ -115,10 +115,9 @@ def upload_file():
     saved_files = []
     for file in files:
         if file and file.filename:
-            # Secure filename to prevent directory traversal attacks
+            
             filename = secure_filename(file.filename)
             
-            # Handle duplicate filenames by adding a counter
             original_filename = filename
             counter = 1
             while os.path.exists(os.path.join(UPLOAD_FOLDER, filename)):
@@ -140,11 +139,11 @@ def upload_file():
 def read_file(filename):
     """Download file endpoint - no authentication required for direct downloads"""
     try:
-        # Security check to prevent directory traversal
+       
         safe_filename = secure_filename(filename)
         file_path = os.path.join(UPLOAD_FOLDER, safe_filename)
         
-        # Check if file exists
+       
         if not os.path.exists(file_path):
             return jsonify({"error": "File not found"}), 404
         
@@ -180,8 +179,8 @@ def download_file_authenticated(filename):
 
 
 @app.route("/list_files", methods=["GET"])
-# @token_required
-def list_files()
+@token_required
+def list_files():
     try:
         files = []
         for filename in os.listdir(UPLOAD_FOLDER):

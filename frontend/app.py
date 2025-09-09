@@ -5,9 +5,9 @@ import base64
 
 BASE_URL = "http://127.0.0.1:2300"
 
-st.title("📂 File Upload & Management")
+st.title(" File Upload & Management")
 
-# Initialize session state
+
 if "token" not in st.session_state:
     st.session_state.token = None
 
@@ -39,7 +39,7 @@ elif menu == "Login":
             data = res.json()
             if "token" in data:
                 st.session_state.token = data["token"]
-                st.success("✅ Login successful!")
+                st.success("Login successful!")
             else:
                 st.error(data.get("error", "Login failed"))
         except Exception as e:
@@ -48,12 +48,12 @@ elif menu == "Login":
 # ---------------- File Upload ----------------
 elif menu == "File_Upload":
     if not st.session_state.token:
-        st.error("⚠️ You must log in first to upload or view files!")
+        st.error("You must log in first to upload or view files!")
     else:
         headers = {"Authorization": f"Bearer {st.session_state.token}"}
 
-        # Upload multiple files
-        st.subheader("📤 Upload Files")
+      
+        st.subheader("Upload Files")
         uploaded_files = st.file_uploader(
             "Select files to upload", 
             type=None, 
@@ -72,7 +72,7 @@ elif menu == "File_Upload":
                 st.error(f"Upload error: {str(e)}")
 
      # List files with download buttons
-        st.subheader("📁 Uploaded Files")
+        st.subheader("Uploaded Files")
         try:
             res = requests.get(f"{BASE_URL}/list_files", headers=headers)
             if res.status_code == 200:
@@ -104,7 +104,7 @@ elif menu == "File_Upload":
                         
                         with col2:
                             # Download button that actually works
-                            if st.button("⬇️ Download", key=f"download_{i}"):
+                            if st.button("Download", key=f"download_{i}"):
                                 try:
                                     # Make request to download file
                                     download_res = requests.get(f"{BASE_URL}/read_file/{filename}")
@@ -134,10 +134,10 @@ elif menu == "File_Upload":
                                             f'<a href="{href}" download="{filename}" style="text-decoration: none;">'
                                             f'<button style="background-color:#4CAF50; color:white; border:none; '
                                             f'padding:8px 16px; border-radius:5px; cursor:pointer; font-size:14px;">'
-                                            f'📥 Download {filename}</button></a>',
+                                            f'Download {filename}</button></a>',
                                             unsafe_allow_html=True
                                         )
-                                        st.success(f"✅ {filename} is ready for download!")
+                                        st.success(f"{filename} is ready for download!")
                                     else:
                                         st.error(f"Failed to download {filename}")
                                 except Exception as e:
@@ -145,7 +145,7 @@ elif menu == "File_Upload":
                         
                         with col3:
                             # Delete button with confirmation
-                            if st.button("🗑️ Delete", key=f"delete_{i}"):
+                            if st.button("Delete", key=f"delete_{i}"):
                                 # Add confirmation in session state
                                 st.session_state[f"confirm_delete_{i}"] = True
                             
@@ -154,11 +154,11 @@ elif menu == "File_Upload":
                                 st.warning(f"Delete {filename}?")
                                 col_yes, col_no = st.columns(2)
                                 with col_yes:
-                                    if st.button("✅ Yes", key=f"confirm_yes_{i}"):
+                                    if st.button("Yes", key=f"confirm_yes_{i}"):
                                         try:
                                             delete_res = requests.delete(f"{BASE_URL}/delete_file/{filename}", headers=headers)
                                             if delete_res.status_code == 200:
-                                                st.success(f"✅ {filename} deleted successfully!")
+                                                st.success(f"{filename} deleted successfully!")
                                                 st.session_state[f"confirm_delete_{i}"] = False
                                                 st.rerun()
                                             else:
@@ -166,10 +166,10 @@ elif menu == "File_Upload":
                                         except Exception as e:
                                             st.error(f"Delete error: {str(e)}")
                                 with col_no:
-                                    if st.button("❌ No", key=f"confirm_no_{i}"):
+                                    if st.button("No", key=f"confirm_no_{i}"):
                                         st.session_state[f"confirm_delete_{i}"] = False
                                         st.rerun()
             else:
-                st.error("❌ Could not fetch file list")
+                st.error("Could not fetch file list")
         except Exception as e:
             st.error(f"Error fetching files: {str(e)}")
